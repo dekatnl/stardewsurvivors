@@ -39,7 +39,7 @@ onresize=resize;resize()
 function setView(m,html){mode=m;stick=null;keys={};pa.hidden=m!='play';ui.style.background=m=='home'?'linear-gradient(#14323560,transparent 46%,#102d32ee 94%)':'#12213999';ui.innerHTML=html;resize()}
 function btn(a,s,cl=''){return '<button class="'+cl+'" onclick="'+a+'">'+s+'</button>'}
 function panel(m,s){setView(m,'<section class=panel>'+s+'</section>')}
-function home(){if(dev){S=normal;dev=false;p=null}save();setView('home','<div class=gold>◈ '+S.coins+' tokens</div><h1>STARDEW</h1><div class=sub>SURVIVORS</div><div style="flex:1"></div><div class="note">'+names[S.id]+'  ·  '+weapons[S.id]+'</div>'+btn('start()','▶  Start ronde','go')+'<div class=row>'+btn('shop(0)','Winkel')+btn('help()','Speluitleg')+'</div>'+btn('devMenu()','Devmodus')+'<small class=note>'+(saveOK?'Record '+clock(S.best)+'  ·  '+S.runs+' potjes  ·  v1.1':'Opslag geblokkeerd in deze browser')+'</small>')}
+function home(){if(dev){S=normal;dev=false;p=null}save();setView('home','<div class=gold>◈ '+S.coins+' tokens</div><h1>STARDEW</h1><div class=sub>SURVIVORS</div><div style="flex:1"></div><div class="note">'+names[S.id]+'  ·  '+weapons[S.id]+'</div>'+btn('start()','▶  Start ronde','go')+'<div class=row>'+btn('shop(0)','Winkel')+btn('help()','Speluitleg')+'</div>'+btn('devMenu()','Devmodus')+'<small class=note>'+(saveOK?'Record '+clock(S.best)+'  ·  '+S.runs+' potjes  ·  v1.2':'Opslag geblokkeerd in deze browser')+'</small>')}
 function help(){panel('help','<h2>Bescherm Stardew Valley</h2><div class=scroll><p>Sleep waar je wilt om te lopen. Laat los om stil te staan. Je valt automatisch aan. Op een computer werken WASD en de pijltjes.</p><p>Pak blauwe kristallen voor XP en hartjes voor herstel. Ontwijk rode cirkels. Je kunt door het landschap lopen.</p><p>Kies bij elk level één verbetering. Je hebt plaats voor zes wapens en drie beschermende voorwerpen. Combineer een wapen op 9 met het aangegeven voorwerp op 3 voor een evolutie uit een kist.</p><p>Elke 90 seconden en elke 150 verslagen monsters krijg je een token. Bazen geven extra tokens. Winkelbonussen blijven voor alle helden gelden.</p>Versla na 30 minuten de Slijmkoning. Alleen je winkelvoortgang en record blijven op dit apparaat bewaard.</div>'+btn('home()','Terug'))}
 function shop(n=tab,msg=''){tab=n;let s='<h2>Winkel · ◈ '+S.coins+'</h2><div class=row>'+btn('shop(0)','Helden',n?'':'selected')+btn('shop(1)','Versterken',n?'selected':'')+'</div><small>'+(msg||(n?'Blijvend voor alle helden':'Kies een held of koop er een vrij'))+'</small><div class=scroll>'
 let y=$('.scroll')?.scrollTop||0
@@ -65,10 +65,10 @@ label(x+25,y+29,j<6?o.l:pass[k],12,'#fff')}
 }
 function devMenu(){
 let opts=(n,v,list)=>Array.from({length:n},(_,i)=>'<option value="'+(list?i:i+1)+'" '+((list?i:i+1)==v?'selected':'')+'>'+(list?list[i]:i+1)+'</option>').join('')
-panel('dev','<h2>Devmodus</h2><div class=scroll><small>Alle helden vrij. Geen tokens of records. Je normale spel blijft bewaard.</small>'+[['Held','id',16,names],['Spelerslevel','lv',60],['Wapenlevel','wl',10],['Aantal wapens','count',6]].map(([title,k,n,list])=>'<label class=row>'+title+'<select id="d'+k+'">'+opts(n,cfg[k],list)+'</select></label>').join('')+'<small>Spelerslevel geeft automatisch passieve bonussen. Wapens starten op het gekozen niveau. Level 10 is de evolutie.</small></div>'+btn('testRun()','Test starten','go')+btn('home()','Terug naar normaal'))
+panel('dev','<h2>Devmodus</h2><div class=scroll><small>Alle helden vrij. Geen tokens of records. Je normale spel blijft bewaard.</small>'+[['Held','id',16,names],['Spelerslevel','lv',60],['Wapenlevel','wl',10],['Aantal wapens','count',6]].map(([title,k,n,list])=>'<label class=row>'+title+'<select id="d'+k+'">'+opts(n,cfg[k],list)+'</select></label>').join('')+'<small>Spelerslevel geeft automatisch passieve bonussen. Wapens starten op het gekozen niveau. Level 9 is de eindaanval. Level 10 test de fusie.</small></div>'+btn('testRun()','Test starten','go')+btn('home()','Terug naar normaal'))
 }
 function testRun(){for(let k in cfg)cfg[k]=Number($('#d'+k).value);if(!dev)normal=S;dev=true;S={...normal,id:cfg.id,buff:[...normal.buff],own:[...normal.own]};start()}
-function start(){
+function start(){shapes=[];
 t=kills=earned=xp=ttl=until=0;E=[];F=[];B=[];D=[];boss=null;won=false;rareAt=105;wave=0;nextBoss=900;nextEvent=75;event=-1
 let max=65+6*S.buff[1];p={x:390,y:360,hp:max,max,inv:0,slow:0}
 level=1;need=28;pass=items.map(()=>0);w=[weapon(S.id)]
@@ -76,7 +76,7 @@ if(dev){level=cfg.lv;need=level==1?28:Math.round(24+level*7+level**2*.72);for(le
 for(let i=0;i<8;i++)spawn(i%3?14:15,around(p,110+R()*130));resume()}
 function weapon(i){return {i,l:1,cd:0,a:0}}
 function resume(){setView('play','')}
-function stopGame(){if(mode!='play')return;save();panel('pause','<h2>Pauze · '+clock(t)+'</h2><div class=scroll>'+w.map(o=>'<p>'+icon(o.i)+'<br>'+weapons[o.i]+' '+o.l+'<small>Evolutie met '+items[combo[o.i]]+' 3</small></p>').join('')+items.map((a,i)=>pass[i]?a+' '+pass[i]+' ':'').join('')+'<p>'+kills+' verslagen · ◈ '+earned+'</p></div>'+btn('resume()','Verder','go')+(dev?btn('devMenu()','Nieuwe test instellen'):'')+btn('finish(false)','Ronde beëindigen'))}
+function stopGame(){if(mode!='play')return;save();panel('pause','<h2>Pauze · '+clock(t)+'</h2><div class=scroll>'+w.map(o=>'<p>'+icon(o.i)+'<br>'+(o.l==10?fused[o.i]:weapons[o.i])+' '+o.l+'<small>'+(o.l==10?details[o.i]:'Fusie met '+items[combo[o.i]]+' 3 · '+fused[o.i])+'</small></p>').join('')+items.map((a,i)=>pass[i]?a+' '+pass[i]+' ':'').join('')+'<p>'+kills+' verslagen · ◈ '+earned+'</p></div>'+btn('resume()','Verder','go')+(dev?btn('devMenu()','Nieuwe test instellen'):'')+btn('finish(false)','Ronde beëindigen'))}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopGame()})
 onblur=stopGame
 function finish(win){if(dev)return panel("end","<h2>Testronde · "+clock(t)+"</h2>Geen voortgang opgeslagen."+btn("start()","Opnieuw")+btn("devMenu()","Test aanpassen")+btn("home()","Devmodus uit"));S.runs++;save();panel('end','<h2>'+(win?'Stardew Valley gered!':'Ronde voorbij')+'</h2><p>'+clock(t)+' · Level '+level+' · '+kills+' verslagen</p><p>◈ +'+earned+' tokens · Saldo '+S.coins+'</p>'+btn('start()','Opnieuw','go')+btn('home()','Hoofdmenu'))}
@@ -95,15 +95,16 @@ function heal(n){p.hp=Math.min(p.max,p.hp+n)}
 function take(i){if(mode!='level'||!options.includes(i))return;if(i==22)heal(25);else if(i>=16){pass[i-16]++;if(i==18){p.max+=7;heal(7)}}else{let o=w.find(o=>o.i==i);if(o)o.l++;else w.push(weapon(i))}resume()}
 const health=[50000,25000,12000,6000,1150,770,470,330,200,125,85,58,39,23,17,9],speed=[82,55,72,60,66,50,110,52,55,66,75,48,57,102,45,34],damage=[50,40,35,30,28,24,22,18,20,14,16,12,10,8,5,3],bn=['Slijmkoning','Oude boswachter','Kosmische slime','Lavaslime']
 function spawn(i,pos=around(p,Math.max(260,H*.53)),mini=false){
-let elite=i>3&&!mini&&R()<Math.min(.07,t/16000),hp=health[i]*(elite?2.6:mini?.38:1)*(i>3?1+t/1650:1)
-let e={...pos,i,hp,max:hp,elite,mini,r:i<4?39:elite?21:mini?8:i>12?11:15,cd:2+R()*3,phase:R()*6,stun:0,hit:0,dot:0,dash:0,v:speed[i]*(i<4?1:1+Math.min(.8,t/1600))*(.9+R()*.2)}
+let elite=i>3&&!mini&&R()<Math.min(.07,t/16000),hp=health[i]*(elite?2.6:mini?.38:1)*(i>3?1.05+Math.min(.35,t/600)+t/950:1.55)
+let e={...pos,i,hp,max:hp,elite,mini,r:i<4?39:elite?21:mini?8:i>12?11:15,cd:2+R()*3,phase:R()*6,stun:0,hit:0,dot:0,dash:0,v:speed[i]*(i<4?1:1.1+Math.min(.83,t/1300))*(.9+R()*.2)}
 E.push(e);if(i<4){boss=e;say(bn[i])}return e}
 function waves(dt){
 if(t>=rareAt){rareAt=t+115+R()*45;let k=Math.floor(R()*6),e=spawn(14,around(p,142));e.rare=k;e.end=t+18;e.r=18;e.hp=e.max=70+t*.23;e.v=54;say(['Goud','Regenboog','Hart','Geest','Magneet','Iridium'][k]+'slime!')}
+if(t>35&&Math.floor(t/24)>Math.floor((t-dt)/24)){let a=R()*tau;for(let j=-2;j<=2;j++){let e=spawn(t>300?10:14,offset(p,216,a+j*.19));e.v*=1.6}}
 if(t>=nextBoss&&nextBoss<=1800){spawn(6-nextBoss/300,around(p,220));nextBoss+=300}
 if(t>=nextEvent){nextEvent+=90;event=(event+1)%6;until=t+16;say(['Slijmregen','Vleermuiszwerm','Gouden oogst','Bloedmaan','Slijmfusie','Winterstorm'][event]);if(event==2)D.push({...around(p,140),v:-2})}
 if(t>until)until=0
-wave-=dt;if(wave<=0){wave=1/(.92+t/185)*(until&&event<2?.5:1)
+wave-=dt;if(wave<=0){wave=1/(1.04+t/150)*(until&&event<2?.5:1)
 let pool=[14,14,14,15];[120,180,300,360,480,540,600,720,840,960].forEach((m,j)=>{if(t>=m)pool.push(13-j,13-j)})
 if(E.length<Math.min(190,25+t*.22)){let i=until&&event==1?13:until&&event==5?7:pick(pool);if(t>180&&R()<.28)i=pool.at(-1)
 let e=spawn(i,around(p,235+R()*85));if(until&&event==4){e.hp*=2;e.r*=1.45}}
@@ -116,7 +117,7 @@ if(e.rare!=null){switch(e.rare){case 0:coins(1);break;case 1:xp+=need;break;case
 kills++;if(kills%150==0)coins(1)
 let i=e.i;fx(e,e.r+6,'#ffe898');D.push({x:e.x,y:e.y,v:i<4?90:e.elite?10:i<9?5:i<14?3:i==14?2:1})
 if(i<4){coins(5-i);D.push({x:e.x,y:e.y,v:-2});if(!i)won=true}
-else if(R()<.003)D.push({x:e.x,y:e.y,v:-1})
+else if(R()<.0018)D.push({x:e.x,y:e.y,v:-1})
 if(i==12&&!e.mini&&E.length<165)for(let k=0;k<2;k++)spawn(12,around(e,18),true)
 if(i==9||i==3)warn(e,i==3?87:38,damage[i])
 }
@@ -148,14 +149,111 @@ if(l<e.r+10){hurt(damage[i]);if(i==7)p.slow=1.3*(1-.07*pass[1])}
 }}
 const colors=['#ce84ff','#9861e9','#fff1bb','#ff78d0','#fa9854','#70f773','#56ffff','#fff197','#78cbfc','#ffac59','#fff5c3','#fee452','#ae54ff','#fc7841','#f8e598','#ff5335']
 function nearest(a,skip){let best,d=460;for(let e of E)if(e.hp>0&&!skip?.has(e)){let l=range(a,e);if(l<d){best=e;d=l}}return best}
+const fused='Melkwegkruis|Nachtstap|Blauwe stormloop|Prismatoren|Oerwoud|Groene epidemie|Mechakanon|Runenval|Stadiontour|Meteorslag|Zonsverduistering|Gouden tornado|Singulariteit|Vier seizoenen|Boswachters|Kettingsloop'.split('|')
+const details='Twee reusachtige sneden kruisen elkaar|Springt van doel naar doel met schaduwstrepen|Een reuzenkip beukt door de hele horde|Een prisma verbindt doelen met regenbooglicht|Wortels groeien uit de grond en houden vijanden vast|Gif springt over op nieuwe gaswolken|Een zware laser veegt van links naar rechts|Verzegelt monsters in een magisch vierkant|Twee versterkers sturen geluidsgolven naar elkaar|Eén reuzenbal valt op de dichtstbijzijnde groep|Een eclips verbrandt de buitenrand en klapt dicht|Een gouden wervelwind reist door vijanden|Zuigt monsters aan en werpt ze daarna weg|Afwisselend ijs, groei, vuur en bliksem|Drie vossen bewaken je en springen naar buiten|Een lont ontsteekt een rij explosieven'.split('|')
+let shapes=[]
+function mastery(o,dt,d,tempo,size){
+o.orbs=null
+let i=o.i,f=o.l==10,m=size/(1+o.l*.035),c=colors[i],z=nearest(p)
+o.phase=(o.phase??1)+dt*tempo/[1.35,1.1,1.8,1.55,1.65,1.8,1.6,1.8,1.45,1.55,1.7,1.5,2,2.1,1.7,1.85][i]
+if(o.phase>=1){
+if(!z){o.phase=1;return}
+o.phase=0;o.base={x:p.x,y:p.y};o.aim=angle(p,z);o.goal=offset(p,Math.min(190,range(p,z)),o.aim);o.list=E.filter(e=>e.hp>0&&range(p,e)<330).slice(0,10).map(e=>({x:e.x,y:e.y}));if(!o.list.length)o.list=[o.goal];o.hits=new Map;o.turn=(o.turn||0)+1
+}
+let u=o.phase,a=o.aim,b=o.base,h=o.goal,T=o.list,target=j=>T[j%T.length],mix=(x,y,k)=>({x:x.x+(y.x-x.x)*k,y:x.y+(y.y-x.y)*k}),shift=(x,r,y)=>offset(x,r*m,y),wave=sin(PI*u)
+const palette=['#ff667d','#ffac48','#ffee74','#74ffa8','#60e9ff','#9394ff','#ff89ff']
+function hit(e,mul,stun=0){if(e.hp<=0||(o.hits.get(e)||0)>t)return
+o.hits.set(e,t+.23/tempo);strike(e,d*mul);if(stun&&e.i>=4)e.stun=Math.max(e.stun,stun)}
+function disk(x,r,mul=1,col=c,stun=0){r*=m;shapes.push([0,x,r,col]);if(mul)for(let e of E)if(Math.abs(e.x-x.x)<r+e.r&&range(x,e)<r+e.r)hit(e,mul,stun)}
+function ray(x,y,r,mul=1,col=c,stun=0){r*=m;shapes.push([1,x,y,col,r]);let dx=y.x-x.x,dy=y.y-x.y,l=dx*dx+dy*dy||1
+for(let e of E){let k=Math.max(0,Math.min(1,((e.x-x.x)*dx+(e.y-x.y)*dy)/l));if((e.x-x.x-k*dx)**2+(e.y-x.y-k*dy)**2<(r+e.r)**2)hit(e,mul,stun)}}
+function stamp(x,s,angle=0){shapes.push([2,x,s*m,i,angle])}
+function ring(x,r,width,mul,col=c,push=0){r*=m;shapes.push([3,x,r,col,width]);for(let e of E)if(Math.abs(range(x,e)-r)<width+e.r){hit(e,mul);if(push&&e.i>=4)Object.assign(e,offset(e,dt*push,angle(x,e)))}}
+function loop(n,fn){for(let j=0;j<n;j++)fn(j,j*tau/n)}
+switch(i){
+case 0:
+if(f){for(let k of [-1,1]){let q=a+k*(.8+.6*cos(tau*u)),x=shift(p,195,q);ray(shift(p,-150,q),x,10,1.15,k>0?'#ab69ff':'#ffbaff');stamp(x,40,q+.78)}}
+else loop(8,(j,q)=>{q+=t*5;let x=shift(p,48+26*wave,q);ray(shift(p,19,q),x,9,.78);stamp(x,35,q+.78)})
+break
+case 1:
+if(f){let n=Math.floor(u*10),x=n?target(n-1):b,y=target(n);ray(x,y,13,1.4);let q=angle(x,y);ray(shift(y,-38,q+.7),shift(y,38,q+.7),7,1.8,'#e6aaff');stamp(y,32)}
+else loop(9,(j,q)=>{let x=shift(p,215*wave,q+a+.38*u);stamp(x,25,q);disk(x,12,1.3)})
+break
+case 2:
+if(f){let x=shift(b,740*u-290,a);stamp(x,92+10*sin(28*u));disk(x,52,2.4,'#67caff');loop(4,j=>{let y=shift(x,45+j*21,a+PI+(j%2?.28:-.28));stamp(y,22);disk(y,13,1)})}
+else loop(7,j=>{let x=mix(b,target(j),u*2);x.y-=Math.abs(sin(14*u+j))*17;stamp(x,30);disk(x,14,1.2)})
+break
+case 3:
+if(f){stamp(h,53,t);loop(7,j=>ray(h,target(j),5,1.1,palette[j]))}
+else loop(6,(j,q)=>{let x=mix(b,target(j),Math.min(1,u*2));if(u<.5)stamp(x,25);else loop(3,k=>{let y=shift(x,(u-.5)*125,q+k*2.094);disk(y,8,1,palette[j]);stamp(y,13)})})
+break
+case 4:
+if(f)loop(6,j=>{let x=target(j),y=shift(x,100*wave,-1.57);ray(x,y,9,1,'#97512f',.55);ray(mix(x,y,.5),shift(y,35,j%2?0:PI),6,.8,'#81ec52',.55);stamp(y,24)})
+else loop(5,j=>{let q=a+(j-2)*.75,x=shift(shift(p,185*wave,q),47*sin(tau*u),q+PI/2);stamp(x,41,t*13);disk(x,19,1.45)})
+break
+case 5:
+if(f)loop(6,j=>{if(u>j/8){let x=target(j);disk(x,32+22*sin(u*8-j),.85);if(j)ray(target(j-1),x,3,.6);stamp(shift(x,18,u*6),16)}})
+else loop(7,j=>{let x=target(j);if(u<.35)stamp(mix(b,x,u/.35),24);else disk(x,32,.7)})
+break
+case 6:
+if(f){let x=shift(p,35,a+PI),y=shift(x,380,a-1.6+3.2*u);stamp(x,54);ray(x,y,18,1.8);ray(x,y,4,1,'#ffffff')}
+else loop(5,(j,q)=>{let x=shift(p,58,q+t);stamp(x,27);if((u*5+j*.4)%1<.32)ray(x,target(j),3,.76)})
+break
+case 7:
+if(f){let r=150-133*u;loop(4,(j,q)=>{let x=shift(h,r,q+.785);ray(x,shift(h,r,q+.785+PI/2),7,1.25,'#ffc450',.7);stamp(x,26)});if(u>.84)disk(h,82,1.8)}
+else loop(6,(j,q)=>{let x=shift(p,78,q-t*2);stamp(x,31);disk(x,17,.8);let y=mix(x,target(j),(u*3)%1);disk(y,8,.7);shapes.push([4,y,16,'ABCDEF'[j]])})
+break
+case 8:
+if(f){for(let k of [-1,1]){let x={x:b.x+k*(184-368*u),y:b.y};stamp({x:b.x+k*175,y:b.y},45);ray({...x,y:x.y-185},{...x,y:x.y+185},12,1.65,k>0?'#ff8bd2':c,.18)}}
+else loop(3,j=>ring(b,202*((u+j/3)%1),6,.92,c,90))
+break
+case 9:
+if(f){if(u<.52){disk(h,56,0);stamp({x:h.x,y:h.y-600*(.52-u)},75,t*8)}else{disk(h,84,1.15,'#fe883d');ring(h,(u-.52)*420,12,2.5)}}
+else loop(4,j=>{let k=u*5+j,x=mix(target(Math.floor(k)),target(Math.floor(k)+1),k%1);x.y-=25*Math.abs(sin(k*PI));stamp(x,33,t*9);disk(x,16,1.5)})
+break
+case 10:
+if(f){let r=215*(1-u);ring(b,r,19,2,'#ffd85c');ring(b,r+24,4,.9,'#7c489f');if(u>.82)disk(b,65,1.7)}
+else{let x=target(Math.floor(u*8));stamp(p,31);let q=angle(p,x);for(let k=-2;k<=2;k++)ray(p,shift(p,230,q+k*.13),5,.85,'#fff6c1',.35)}
+break
+case 11:
+if(f){let x=mix(b,h,Math.min(1,u*1.6));loop(11,(j,q)=>{let y=shift(x,15+j*5,q+t*8);y.y-=j*7-35;stamp(y,23,q+t*8);disk(y,13,.83)})}
+else loop(12,j=>{let q=a+(j-5.5)*.24,x=shift(b,300*u,q);stamp(x,25,q+.78);disk(x,11,1.5)})
+break
+case 12:
+if(f){let r=128-80*u;disk(h,r,.51,'#48147b');loop(4,(j,q)=>ray(h,shift(h,r,q+t*5),4,.5));for(let e of E)if(e.i>3&&range(e,h)<185)Object.assign(e,offset(e,dt*(u<.8?158:-430),angle(e,h)));if(u>.8)ring(h,(u-.8)*900,16,2.4)}
+else loop(4,j=>{let x=target(j);stamp(x,54*wave,t*3);disk(x,37*wave,.62);for(let e of E)if(e.i>3&&range(e,x)<60)Object.assign(e,offset(e,dt*60,angle(e,x)))})
+break
+case 13:
+if(f){let k=Math.floor(u*4);if(!k)disk(h,130,.45,'#9bffff',.5);if(k==1)loop(7,(j,q)=>ray(h,shift(h,145,q),10,.9,'#72ee68'));if(k==2)ring(h,(u-.5)*680,18,1.35);if(k==3)loop(5,j=>{let x=target(j);ray(x,{x:x.x+sin(t*60+j)*22,y:x.y-210},5,1.4,'#ffec55')})}
+else loop(9,j=>{let x=mix(b,target(j),u*1.4);disk(x,15,1,[c,'#8deeff','#fcef49'][j%3],j%3==1?.3:0)})
+break
+case 14:
+if(f)loop(3,(j,q)=>{let x=shift(p,40+155*wave,q+t*2);stamp(x,49);disk(x,26,1.2);ray(p,x,4,.62,'#ffd699')})
+else loop(6,j=>{let x={x:b.x+(j%2?1:-1)*(320*u-160),y:b.y+(j-2.5)*45};stamp(x,32);disk(x,19,1.5)})
+break
+case 15:
+if(f)loop(9,j=>{let x=shift(b,45*j-110,a),k=u-j*.095;if(k<0){stamp(x,25);ray(x,shift(x,-45,a),2,.2,'#ffa024')}else if(k<.2){disk(x,68,1.8,'#ff8025');ring(x,k*420,6,1,'#ffe663')}})
+else loop(7,j=>{let x=target(j),k=u-j*.065;if(k<.35)stamp(x,21+6*sin(26*t));else if(k<.6)disk(x,53*sin((k-.35)*PI*4),1.5,'#ff923f')})
+}
+}
+function paintSkills(){
+g.save();g.lineCap='round'
+for(let [k,x,y,c,r] of shapes){
+if(k==0){dot(x.x,x.y,y,c+'38');dot(x.x,x.y,y,c,1.5)}
+if(k==1){g.beginPath();g.moveTo(x.x,x.y);g.lineTo(y.x,y.y);g.strokeStyle=c+'66';g.lineWidth=r*2;g.stroke();g.strokeStyle=c;g.lineWidth=Math.max(1,r*.48);g.stroke()}
+if(k==2){g.save();g.translate(x.x,x.y);g.rotate(r);g.drawImage(art[33+c],-y/2,-y/2,y,y);g.restore()}
+if(k==3){dot(x.x,x.y,y,c+'55',r*1.7);dot(x.x,x.y,y,c,2)}
+if(k==4)label(x.x,x.y,c,y)
+}g.restore()}
+
 function attack(o,dt){
 let {i,l}=o,n=[0,1,1,2,2,3,3,4,6,8,10][l],d=(18+3*(l-1)+.46*l*l)*(1+.06*pass[3]+.04*S.buff[0])*(l==10?1.6:1),size=1+.08*pass[1]+l*.035,tempo=(1+.06*pass[0]+S.buff[5]*.03),col=colors[i]
+if(l>=9)return mastery(o,dt,d,tempo,size)
 if(i==0||i==7){o.a+=(3.25+l*.38)*tempo*dt*(i?-1:1);o.orbs=[]
 for(let j=0;j<n;j++){let a=o.a+tau*j/n,z=offset(p,(i?56:36)*size,a);o.orbs.push({...z,a})
 for(let e of E)if(e.hp>0&&!(e['guard'+i]>t)&&range(z,e)<e.r+13*size){strike(e,d);e['guard'+i]=t+.28/tempo;if(l>=8)burst(e,43,d*.38,col)}}
 if(l<6){let z=nearest(p);if(z&&range(z,p)<33&&o.cd<=0){strike(z,d);fx(z,23,col);o.cd=.72}o.cd-=dt;return}}
 o.cd-=dt;if(o.cd>0)return;let target=nearest(p);if(!target)return
-if(l>=9){o.ult=(o.ult||0)-.5;if(o.ult<=0){o.ult=4;burst(p,195,d*2,col);for(let j=0;j<16;j++)B.push({x:p.x,y:p.y,i,a:j*tau/16,life:.88,d,r:13,col,seen:new Set,left:5})}}
 let a=angle(p,target);o.cd=(1.03-.053*l)/tempo
 if(i==8||i==10){let r=(88+l*11)*size;fx(p,r,col,.42);o.cd*=1.42
 for(let e of E)if(range(p,e)<r){strike(e,d*1.35);if(i==10)e.stun=.38;else if(e.i>3)Object.assign(e,offset(e,22,angle(p,e)))}return}
@@ -199,12 +297,12 @@ function run(dt){
 let a=stick?.dx||((keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0)),b=stick?.dy||((keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0))
 let v=124*(1+.04*pass[4]+.03*S.buff[2])*(p.slow>0?.7:1)/Math.max(1,dist(a,b))
 p.x+=v*a*dt;p.y+=v*b*dt;p.move=a||b;p.inv-=dt;p.slow-=dt;ttl-=dt
-let old=t;t+=dt;if(t>55&&Math.floor(t/8)>Math.floor(old/8))warn(p,42,12+Math.floor(t/120));S.best=Math.max(S.best,t);if(Math.floor(old/90)<Math.floor(t/90))coins(1)
-waves(dt);enemies(dt);for(let o of w)attack(o,dt);bullets(dt);E=E.filter(e=>e.hp>0)
+let old=t;t+=dt;if(t>55&&Math.floor(t/6)>Math.floor(old/6))warn(p,42,12+Math.floor(t/120));S.best=Math.max(S.best,t);if(Math.floor(old/90)<Math.floor(t/90))coins(1)
+shapes=[];waves(dt);enemies(dt);for(let o of w)attack(o,dt);bullets(dt);E=E.filter(e=>e.hp>0)
 for(let i=D.length-1;i>=0;i--){let z=D[i],l=range(z,p)
 if(l<20){D.splice(i,1)
 if(z.v==-2){let o=w.find(q=>q.l==9&&pass[combo[q.i]]>=3)
-if(o){o.l++;say('Evolutie · '+weapons[o.i])}else{heal(22);xp+=Math.ceil(need*.35);say('Schat · +35% XP en herstel')}}
+if(o){o.l++;say('Fusie · '+fused[o.i])}else{heal(22);xp+=Math.ceil(need*.35);say('Schat · +35% XP en herstel')}}
 else if(z.v==-1)heal(14);else xp+=z.v
 }else if(l<72*(1+.12*S.buff[3])||z.pull){z.pull=true;Object.assign(z,offset(z,dt*340,angle(z,p)))}
 else if(l>1100&&z.v!=-2)D.splice(i,1)}
@@ -225,12 +323,11 @@ for(let z of D)if(range(p,z)<H*.7){if(z.v<0)label(z.x,z.y,z.v==-1?'♥':'🎁',2
 for(let q of B)if(q.warn||q.zone){if(q.zone)g.drawImage(art[33+q.i],q.x-14,q.y-14,28,28);let col=q.warn?'#eb231f':q.col;dot(q.x,q.y,q.r,col+'44');dot(q.x,q.y,q.r,col,2);dot(q.x,q.y,q.r*Math.min(1,Math.max(0,1-q.life)),col,2)}
 for(let e of E){if(Math.abs(e.x-p.x)>260||Math.abs(e.y-p.y)>H*.5+60)continue
 if(e.rare!=null){dot(e.x,e.y,24,['gold','#f673ff','#ff5286','white','#47bcff','#aa7aff'][e.rare],5);label(e.x,e.y-34,['◈','✦','♥','☾','✧','◆'][e.rare],20)}
-if(e.i==14){let cy=e.y-Math.abs(sin(t*4+e.phase))*5;dot(e.x,cy,e.r*1.6,'#28163cee');dot(e.x,cy,e.r*1.6,'#fff6bb',1.8)}
 if(e.elite)dot(e.x,e.y,e.r+3,'#ffda56',3)
 if(e.hit>0)g.globalAlpha=.6
-sprite(17+e.i,e.x,e.y,e.r*(e.i==14?2.75:2.35),Math.abs(sin(t*4+e.phase))*5);g.globalAlpha=1
+sprite(17+e.i,e.x,e.y,e.r*2.35,Math.abs(sin(t*4+e.phase))*5);g.globalAlpha=1
 if(e.hp<e.max&&e.i>=4){rect(e.x-12,e.y-e.r-10,24,4,'#352136');rect(e.x-11,e.y-e.r-9,22*e.hp/e.max,2,'#ff6358')}}
-if(p.inv>0)dot(p.x,p.y,25,'#fff6ac',2)
+paintSkills();if(p.inv>0)dot(p.x,p.y,25,'#fff6ac',2)
 sprite(S.id+1,p.x,p.y,46,p.move?Math.abs(sin(t*12))*5:0)
 for(let f of F){g.globalAlpha=f.life/f.max;if(f.start){g.strokeStyle=f.color;g.lineWidth=5;g.beginPath();g.moveTo(f.start.x,f.start.y);g.lineTo(f.x,f.y);g.stroke()}else dot(f.x,f.y,f.r*(1-f.life/f.max),f.color,4);g.globalAlpha=1}
 for(let o of w)for(let z of o.orbs||[]){g.save();g.translate(z.x,z.y);g.rotate(z.a);let n=1+o.l*.07;g.scale(n,n)
